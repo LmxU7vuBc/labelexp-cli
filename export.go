@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/csv"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -68,4 +69,20 @@ func validateRecord(rec Record) error {
 		return errors.New("label contains a line break")
 	}
 	return nil
+}
+
+// WriteCSV writes the review table with a stable header and input order.
+func WriteCSV(w io.Writer, records []Record) error {
+	writer := csv.NewWriter(w)
+	if err := writer.Write([]string{"id", "label", "text", "notes"}); err != nil {
+		return err
+	}
+	for _, rec := range records {
+		row := []string{rec.ID, rec.Label, rec.Text, rec.Notes}
+		if err := writer.Write(row); err != nil {
+			return err
+		}
+	}
+	writer.Flush()
+	return writer.Error()
 }
